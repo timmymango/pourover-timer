@@ -74,21 +74,27 @@ body.ar #ar{display:block}
 .ar-top{top:0;padding-top:calc(10px + env(safe-area-inset-top))}
 .ar-bot{bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0009 28%,#000d);pointer-events:auto}
 .ar-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px}
-.ar-dock-slot{flex:1;height:40px;min-height:40px}
+.ar-dock-slot{flex:1;height:40px;min-height:40px;display:flex;align-items:center}
+#ar-cd{min-width:4.4ch;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:40px;text-shadow:0 1px 6px #000;color:#f3e9dc}
+#ar-cd.idle{opacity:.42}
+#ar-cd.due{color:#8fd18b}
 .ar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
 .ar-rec{display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums;font-size:18px;text-shadow:0 1px 4px #000}
 .ar-dot{width:12px;height:12px;border-radius:50%;background:#7a2a20;box-shadow:0 0 0 2px #fff4}
 .ar-rec.on .ar-dot{background:#ff3b30;animation:arpulse 1s ease-in-out infinite}
 @keyframes arpulse{50%{opacity:.35}}
 #ar-elapsed{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
-#ar-next{margin:0 0 6px;padding:6px 10px;border-radius:12px;background:#000a;border:1px solid #ffffff33;font-size:18px;font-weight:800;line-height:1.25;text-align:center;text-shadow:0 1px 4px #000;height:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-#ar-next.due{background:#8fd18bcc;color:#1d1611;text-shadow:none}
-#ar-next small{display:block;font-size:15px;font-weight:700;margin-top:2px;opacity:.95;min-height:1.2em;line-height:1.2}
 .ar-toggles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px}
 .ar-toggles button,.ar-actions button,.ar-subactions button,#ar-sheet button,#ar-settings button{width:auto;font-size:14px;padding:10px 6px;border-radius:12px}
 .ar-toggles button{background:#1f2a36;color:#f3e9dc;border:1px solid #ffffff33;height:48px;min-height:48px;font-size:16px!important}
 .ar-toggles button.on{background:#e0b483;color:#1d1611}
 .ar-actions{display:block;margin-bottom:6px}
+#ar-go-wrap{position:relative;width:100%;height:64px}
+#ar-go-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ar-go-ring.hide{opacity:0}
+#ar-go-track,#ar-go-prog{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#ar-go-track{stroke:rgba(29,22,17,.38);stroke-width:4}
+#ar-go-prog{stroke:#1d1611;stroke-width:4}
 .ar-subactions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #ar-settings{display:none;position:absolute;inset:0;z-index:6;background:#0008;align-items:flex-end;justify-content:center;pointer-events:auto}
 #ar-settings.show{display:flex}
@@ -130,7 +136,13 @@ body.ar #ar{display:block}
 #ar-cue .amt{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:2px}
 #ar-cue .amt b{font-size:min(28vw,148px);font-weight:800;line-height:.88;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000,0 3px 8px #000,0 0 14px #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
 #ar-cue .amt span{font-size:30px;font-weight:800;color:#f3e9dc;text-shadow:0 1px 0 #000,0 2px 4px #000,0 0 10px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-#ar-metro{display:flex;position:relative;margin:12px 0 0;padding:6px 4px 4px;border-radius:12px;background:rgba(0,0,0,.42);box-shadow:0 0 16px #0006}
+#ar-metro-card{margin:8px 0 0;padding:6px 4px 5px;border-radius:12px;background:rgba(0,0,0,.42);box-shadow:0 0 16px #0006;height:72px;box-sizing:border-box}
+#ar-metro{display:flex;position:relative;margin:0;padding:0 0 2px;background:none;box-shadow:none}
+#ar-metro-status{height:18px;margin:2px 4px 0;border-radius:8px;font-size:12px;font-weight:800;line-height:18px;text-align:center;color:#f3e9dc;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden}
+#ar-metro-card.due #ar-metro-status{background:#8fd18bcc;color:#1d1611;text-shadow:none}
+#ar-flash{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,48,48,.16) 0%,rgba(210,0,0,.38) 68%,rgba(160,0,0,.7) 100%);box-shadow:inset 0 0 0 7px rgba(255,70,70,.9)}
+#ar-flash.pulse{animation:arflash .55s ease-out}
+@keyframes arflash{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
 #ar-metro .d{width:16px;height:16px;border-width:2px;border-color:rgba(0,0,0,.55)}
 #ar-metro .s:before{top:7px;height:4px;background:#8aa0b3}
 #ar-metro .s small{font-size:11px;color:#f3e9dc;text-shadow:0 1px 3px #000}
@@ -163,17 +175,20 @@ body.ar #ar{display:block}
 <div id="ar" aria-hidden="true">
 <video id="ar-video" playsinline muted autoplay></video>
 <canvas id="ar-canvas"></canvas>
+<div id="ar-flash" aria-hidden="true"></div>
 <div class="ar-fallback" id="ar-fallback">無法開啟相機</div>
 <div id="ar-cue" aria-hidden="true"><div class="plate"><div class="seg" id="ar-cue-seg">悶蒸</div><div class="add" id="ar-cue-add">+40 ml</div><div class="amt"><b id="ar-cue-amt">40</b><span>ml</span></div></div></div>
 <div class="ar-top">
-<div class="ar-row"><div class="ar-dock-slot" id="ar-dock"></div><div class="ar-right"><div class="ar-rec" id="ar-rec"><span class="ar-dot"></span><span id="ar-rec-label">待機</span><span id="ar-rec-time">0:00</span></div><div id="ar-elapsed">0:00.0</div></div></div>
-<div id="ar-metro" class="metrobar"></div>
+<div class="ar-row"><div class="ar-dock-slot" id="ar-dock"><div id="ar-cd" class="idle">—</div></div><div class="ar-right"><div class="ar-rec" id="ar-rec"><span class="ar-dot"></span><span id="ar-rec-label">未錄</span></div><div id="ar-elapsed">0:00.0</div></div></div>
+<div id="ar-metro-card"><div id="ar-metro" class="metrobar"></div><div id="ar-metro-status">準備開始</div></div>
 </div>
 <div class="ar-bot">
 <div id="ar-msg"></div>
-<div id="ar-next">下一段 —</div>
 <div class="ar-actions">
+<div id="ar-go-wrap">
 <button type="button" id="ar-go">開始沖煮</button>
+<svg id="ar-go-ring" class="hide" aria-hidden="true"><path id="ar-go-track"></path><path id="ar-go-prog"></path></svg>
+</div>
 </div>
 <div class="ar-subactions">
 <button type="button" id="ar-record" aria-label="開始錄影">● 錄影</button>
@@ -289,11 +304,10 @@ $('copy').onclick=async()=>{refreshOut();const t=$('out').value,m=$('cmsg');try{
 $('dljson').onclick=()=>{const b=buildBody(),u=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='pourover-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 const ARKEY='pourover_ar';
-let arOn=false,arStream=null,arRecorder=null,arChunks=[],arBlob=null,arBlobUrl='',arMime='',arCap=null,arStampRaf=0,arRecRaf=0,arRecT0=0,arRecording=false,arWake=null,arOverlay='raw',arVoice=true,arChime=true,arSpokenDue={},arSpokenPre={},arCamErr='',arCueTimer=0,arCueGen=0;
+let arOn=false,arStream=null,arRecorder=null,arChunks=[],arBlob=null,arBlobUrl='',arMime='',arCap=null,arStampRaf=0,arRecRaf=0,arRecording=false,arWake=null,arOverlay='raw',arVoice=true,arChime=true,arSpokenDue={},arSpokenPre={},arCamErr='',arCueTimer=0,arCueGen=0,arFlashSeen={},arFlashStage=-1;
 function arLoad(){try{const o=JSON.parse(localStorage.getItem(ARKEY)||'{}');if(o.overlay==='stamp'||o.overlay==='raw')arOverlay=o.overlay;if(typeof o.voice==='boolean')arVoice=o.voice;if(typeof o.chime==='boolean')arChime=o.chime}catch(e){}}
 function arSave(){localStorage.setItem(ARKEY,JSON.stringify({overlay:arOverlay,voice:arVoice,chime:arChime}))}
 function arMsg(t){const el=$('ar-msg');if(!el)return;el.textContent=t||'';el.classList.toggle('show',!!t)}
-function arFmtRec(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function arStampName(){const d=new Date(),z=n=>String(n).padStart(2,'0');const ext=(arMime||'').includes('mp4')?'mp4':'webm';return 'pourover-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'.'+ext}
 function pickMime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';const cands=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(const t of cands){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return ''}
 function arStopTracks(stream){if(!stream)return;try{stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
@@ -318,22 +332,32 @@ function arCanRec(){return !!(arStream&&window.MediaRecorder)}
 async function arWaitVideo(){const v=$('ar-video');if(v&&v.videoWidth)return;await new Promise(res=>{const t=setTimeout(res,1500);if(!v){clearTimeout(t);res();return}v.onloadedmetadata=()=>{clearTimeout(t);res()}})}
 function arStopRecTick(){if(arRecRaf){cancelAnimationFrame(arRecRaf);arRecRaf=0}}
 function arRecTick(){if(!arOn||!arRecording){arRecRaf=0;return}arSync();arRecRaf=requestAnimationFrame(arRecTick)}
-async function arStartRec(){if(!arOn||arRecording)return;if(!arStream){arMsg('尚未開啟相機，無法錄影');return}if(!window.MediaRecorder){arMsg('此瀏覽器不支援錄影，仍可使用 AR 畫面與計時');return}arMime=pickMime();arChunks=[];arClearBlob();let src=arStream;try{if(arOverlay==='stamp'){await arWaitVideo();const c=$('ar-canvas');arDrawStamp();if(!c.width||!c.height){c.width=1280;c.height=720;arDrawStamp()}arCap=c.captureStream(30);src=arCap}const opt=arMime?{mimeType:arMime}:undefined;arRecorder=new MediaRecorder(src,opt);arMime=arRecorder.mimeType||arMime;arRecorder.ondataavailable=e=>{if(e.data&&e.data.size)arChunks.push(e.data)};arRecorder.onerror=()=>{arMsg('錄影發生錯誤，已停止錄影');arRecording=false;arStopRecTick()};arRecording=true;if(arOverlay==='stamp')arStampLoop();arRecorder.start(1000);arRecT0=performance.now();arMsg('');arSync();arWakeSync();arStopRecTick();arRecTick()}catch(e){arStopStamp();arStopCap();arStopRecTick();arRecording=false;arMsg('無法開始錄影，仍可繼續 AR 計時')}}
+async function arStartRec(){if(!arOn||arRecording)return;if(!arStream){arMsg('尚未開啟相機，無法錄影');return}if(!window.MediaRecorder){arMsg('此瀏覽器不支援錄影，仍可使用 AR 畫面與計時');return}arMime=pickMime();arChunks=[];arClearBlob();let src=arStream;try{if(arOverlay==='stamp'){await arWaitVideo();const c=$('ar-canvas');arDrawStamp();if(!c.width||!c.height){c.width=1280;c.height=720;arDrawStamp()}arCap=c.captureStream(30);src=arCap}const opt=arMime?{mimeType:arMime}:undefined;arRecorder=new MediaRecorder(src,opt);arMime=arRecorder.mimeType||arMime;arRecorder.ondataavailable=e=>{if(e.data&&e.data.size)arChunks.push(e.data)};arRecorder.onerror=()=>{arMsg('錄影發生錯誤，已停止錄影');arRecording=false;arStopRecTick()};arRecording=true;if(arOverlay==='stamp')arStampLoop();arRecorder.start(1000);arMsg('');arSync();arWakeSync();arStopRecTick();arRecTick()}catch(e){arStopStamp();arStopCap();arStopRecTick();arRecording=false;arMsg('無法開始錄影，仍可繼續 AR 計時')}}
 function arStopRec(discard){return new Promise(resolve=>{const finish=()=>{arRecording=false;arStopRecTick();arStopStamp();arStopCap();if(discard)arClearBlob();else if(arChunks.length)arBlob=new Blob(arChunks,{type:arMime||'video/webm'});arRecorder=null;arSync();arWakeSync();resolve()};if(!arRecorder||arRecorder.state==='inactive'){finish();return}arRecorder.onstop=finish;try{arRecorder.requestData()}catch(e){}try{arRecorder.stop()}catch(e){finish()}})}
-function arPauseTimer(){if(!t0||ended||arPauseAt)return;arPauseAt=performance.now();cancelAnimationFrame(raf);$('timer').textContent=fmt(now());arSync();arWakeSync()}
+function arClearFlash(){const el=$('ar-flash');if(el)el.classList.remove('pulse')}
+function arResetFlash(){arFlashSeen={};arFlashStage=-1;arClearFlash()}
+function arFlashPulse(){const el=$('ar-flash');if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}
+function arFlashTick(){if(!arOn||arPauseAt||ended||!t0||cur<0){arClearFlash();return}if(arFlashStage!==cur){arFlashSeen={};arFlashStage=cur;arClearFlash()}const i=cur+1;if(i>=plan.length){arClearFlash();return}const at=parseAt(plan[i]&&plan[i].at);if(at==null)return;const left=at-now();if(left<=0){arClearFlash();return}const sec=Math.ceil(left);if(sec!==5&&sec!==3&&sec!==2&&sec!==1)return;const key=i+':'+sec;if(arFlashSeen[key])return;arFlashSeen[key]=1;arFlashPulse()}
+function arPauseTimer(){if(!t0||ended||arPauseAt)return;arPauseAt=performance.now();cancelAnimationFrame(raf);arClearFlash();$('timer').textContent=fmt(now());arSync();arWakeSync()}
 function arResumeTimer(){if(!arPauseAt||!t0||ended)return;t0+=performance.now()-arPauseAt;arPauseAt=0;cancelAnimationFrame(raf);tick();arSync();arWakeSync()}
 function arStepText(){if(ended)return '已沖完';if(!t0||cur<0)return '先對準濾杯與磅秤';if(pouring())return SL(cur)+'　目標 '+cum(cur)+' ml';if(cur+1<plan.length)return '已斷水　目前到 '+cum(cur)+' ml';return '等水滴完'}
+function arFmtCd(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function arStageCountdown(){if(ended||!t0||cur<0)return null;const n=cur+1;if(n>=plan.length)return null;const nextAt=parseAt(plan[n]&&plan[n].at);if(nextAt==null)return null;const startAt=parseAt(plan[cur]&&plan[cur].at);const origin=startAt!=null?startAt:0;const span=Math.max(.001,nextAt-origin);const left=nextAt-now();const remain=Math.max(0,left);return {left,remain,span,frac:Math.max(0,Math.min(1,remain/span)),due:left<=0}}
+function arRoundRectCcw(w,h,r,inset){const x=inset,y=inset,W=Math.max(0,w-inset*2),H=Math.max(0,h-inset*2),rr=Math.max(0,Math.min(r,W/2,H/2));return 'M'+(x+W/2)+' '+y+'H'+(x+rr)+'A'+rr+' '+rr+' 0 0 0 '+x+' '+(y+rr)+'V'+(y+H-rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+rr)+' '+(y+H)+'H'+(x+W-rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+W)+' '+(y+H-rr)+'V'+(y+rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+W-rr)+' '+y+'H'+(x+W/2)}
+function arSyncRing(cd){const wrap=$('ar-go-wrap'),svg=$('ar-go-ring'),track=$('ar-go-track'),prog=$('ar-go-prog'),go=$('ar-go');if(!wrap||!svg||!track||!prog||!go)return;const show=!!cd;svg.classList.toggle('hide',!show);if(!show)return;const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;const rad=parseFloat(getComputedStyle(go).borderRadius)||12;const d=arRoundRectCcw(w,h,rad,2);if(track.getAttribute('d')!==d){svg.setAttribute('viewBox','0 0 '+w+' '+h);track.setAttribute('d',d);prog.setAttribute('d',d)}const len=prog.getTotalLength()||1,remainLen=len*cd.frac;prog.style.strokeDasharray=remainLen+' '+len;prog.style.strokeDashoffset=String(remainLen-len)}
+function arSyncCountdown(){const el=$('ar-cd');if(!el)return;const cd=arStageCountdown();if(!cd){el.textContent='—';el.classList.add('idle');el.classList.remove('due');arSyncRing(null);return}el.classList.remove('idle');el.classList.toggle('due',!!cd.due);el.textContent=cd.due?'0:00':arFmtCd(cd.remain);arSyncRing(cd)}
+function arMetroStatus(){const nx=arNextText();if(ended)return {text:'沖煮完成 · 總時間 '+fmt(ended||0),due:false};if(!t0||cur<0)return {text:'準備開始',due:false};if(nx.due){const n=cur+1;return {text:'現在開始 '+SL(Math.min(n,plan.length-1)),due:true}}if(pouring()){const n=cur+1;if(n>=plan.length)return {text:'斷水後等水滴完',due:false};const p=plan[n];return {text:'下一段 '+(p.at||'—')+' · +'+(+p.g||0)+' ml',due:false}}const n=cur+1;if(n>=plan.length)return {text:'等水滴完',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null&&t0?at-now():null;return {text:left!=null&&left<=0?'現在開始 '+SL(n):('下一段 '+(p.at||'—')+' · +'+(+p.g||0)+' ml'),due:left!=null&&left<=0}}
 function arNextText(){const po=pouring();if(ended)return {main:'沖煮完成',sub:ended!=null?'總時間 '+fmt(ended):'',due:false};if(!t0||cur<0){const p=plan[0]||{};return {main:'準備開始　悶蒸 → 目標 '+cum(0)+' ml (+'+(+p.g||0)+' ml)',sub:planWhen(p)||'對準濾杯與磅秤後開始',due:false}}if(po){const n=cur+1;if(n>=plan.length)return {main:SL(cur)+' 注水中　目標 '+cum(cur)+' ml',sub:'斷水後等水滴完',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';let sub=SL(cur)+' 目標 '+cum(cur)+' ml';if(left!=null)sub=left>0?('還有 '+Math.max(1,Math.ceil(left))+' 秒　'+sub):('現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}const n=cur+1;if(n>=plan.length)return {main:'等水滴完',sub:'水滴完後結束',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null&&t0?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';const sub=left==null?(planWhen(p)||('下一注 '+SL(n))):(left>0?'還有 '+Math.max(1,Math.ceil(left))+' 秒':'現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}
-function arSync(){if(!arOn)return;arSyncCue();window.__cueMute=arOn&&!arChime;const rec=$('ar-rec');rec.classList.toggle('on',arRecording);$('ar-rec-label').textContent=arRecording?'REC':(!arStream?'無相機':'未錄');$('ar-rec-time').textContent=arRecording?arFmtRec((performance.now()-arRecT0)/1000):'0:00';$('ar-elapsed').textContent=ended!=null?fmt(ended):(t0?fmt(now()):'0:00.0');const nx=arNextText();$('ar-next').classList.toggle('due',!!nx.due);$('ar-next').innerHTML=esc(nx.main)+'<small>'+esc(nx.sub||'')+'</small>';$('ar-voice').classList.toggle('on',arVoice);$('ar-chime').classList.toggle('on',arChime);const recBtn=$('ar-record');recBtn.textContent=arRecording?'■ 停止':'● 錄影';recBtn.classList.toggle('on',arRecording);recBtn.setAttribute('aria-label',arRecording?'停止錄影':'開始錄影');recBtn.disabled=!arRecording&&!arCanRec();$('ar-overlay').textContent=arOverlay==='stamp'?'壓印資訊':'純畫面';$('ar-overlay').classList.toggle('on',arOverlay==='stamp');$('ar-overlay').disabled=arRecording;const pause=$('ar-pause');if(!t0||ended){pause.disabled=true;pause.textContent='暫停';pause.classList.remove('on')}else if(arPauseAt){pause.disabled=false;pause.textContent='繼續';pause.classList.add('on')}else{pause.disabled=false;pause.textContent='暫停';pause.classList.remove('on')}const go=$('ar-go');if(ended){go.textContent='已沖完';go.disabled=true;go.className=''}else if(arPauseAt){go.disabled=true;go.className='';go.textContent='已暫停'}else if(!t0||cur<0){go.disabled=false;go.className='';go.textContent='開始沖煮'}else if(pouring()){go.disabled=false;go.className='stop';go.textContent='斷水'}else if(cur+1>=plan.length){go.disabled=false;go.className='end';go.textContent='滴完了（結束）'}else{go.disabled=false;go.className='';go.innerHTML='<span class="gl">第'+(cur+1)+'段</span><span class="gs">開始注水</span>'}}
+function arSync(){if(!arOn)return;arSyncCue();window.__cueMute=arOn&&!arChime;const rec=$('ar-rec');rec.classList.toggle('on',arRecording);$('ar-rec-label').textContent=arRecording?'REC':(!arStream?'無相機':'未錄');$('ar-elapsed').textContent=ended!=null?fmt(ended):(t0?fmt(now()):'0:00.0');const ms=arMetroStatus();$('ar-metro-card').classList.toggle('due',!!ms.due);$('ar-metro-status').textContent=ms.text;$('ar-voice').classList.toggle('on',arVoice);$('ar-chime').classList.toggle('on',arChime);const recBtn=$('ar-record');recBtn.textContent=arRecording?'■ 停止':'● 錄影';recBtn.classList.toggle('on',arRecording);recBtn.setAttribute('aria-label',arRecording?'停止錄影':'開始錄影');recBtn.disabled=!arRecording&&!arCanRec();$('ar-overlay').textContent=arOverlay==='stamp'?'壓印資訊':'純畫面';$('ar-overlay').classList.toggle('on',arOverlay==='stamp');$('ar-overlay').disabled=arRecording;const pause=$('ar-pause');if(!t0||ended){pause.disabled=true;pause.textContent='暫停';pause.classList.remove('on')}else if(arPauseAt){pause.disabled=false;pause.textContent='繼續';pause.classList.add('on')}else{pause.disabled=false;pause.textContent='暫停';pause.classList.remove('on')}const go=$('ar-go');if(ended){go.textContent='已沖完';go.disabled=true;go.className=''}else if(arPauseAt){go.disabled=true;go.className='';go.textContent='已暫停'}else if(!t0||cur<0){go.disabled=false;go.className='';go.textContent='開始沖煮'}else if(pouring()){go.disabled=false;go.className='stop';go.textContent='斷水'}else if(cur+1>=plan.length){go.disabled=false;go.className='end';go.textContent='滴完了（結束）'}else{go.disabled=false;go.className='';go.innerHTML='<span class="gl">第'+(cur+1)+'段</span><span class="gs">開始注水</span>'}arSyncCountdown()}
 function arVoiceCue(){if(!arOn||ended||!t0||cur<0)return;const i=cur+1;if(i>=plan.length)return;if(dueAt[i]&&!arSpokenDue[i]){arSpokenDue[i]=1;speak('開始'+SL(i)+'，加 '+(+plan[i].g||0)+' ml，磅秤到 '+cum(i)+' ml')}else if(preAt[i]&&preAt[i][5]&&!arSpokenPre[i]){arSpokenPre[i]=1;speak('五秒後開始'+SL(i)+'，目標 '+cum(i)+' ml')}}
 function arHideCue(){const el=$('ar-cue');if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}if(!el)return;el.classList.remove('show','dim');el.style.transition='none';el.style.opacity='';el.setAttribute('aria-hidden','true')}
 function arFillCue(i){$('ar-cue-seg').textContent=SL(i);$('ar-cue-add').textContent='+'+(+plan[i].g||0)+' ml';$('ar-cue-amt').textContent=String(cum(i))}
 function arShowCue(i){const el=$('ar-cue');if(!el||i<0||i>=plan.length)return;arCueGen++;const gen=arCueGen;if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}arFillCue(i);el.style.transition='none';el.style.opacity='1';el.classList.remove('dim');el.classList.add('show');el.setAttribute('aria-hidden','false');void el.offsetWidth;el.style.transition='';el.style.opacity='';arCueTimer=setTimeout(()=>{if(gen!==arCueGen)return;el.classList.add('dim')},800)}
 function arSyncCue(){if(!arOn)return;const el=$('ar-cue');if(ended||cur<0){if(el.classList.contains('show'))arHideCue();return}if(!el.classList.contains('show')){arFillCue(cur);el.style.transition='none';el.classList.add('show','dim');el.setAttribute('aria-hidden','false')}}
-function arTick(){if(!arOn)return;arSync();arSyncCue();arVoiceCue()}
+function arTick(){if(!arOn)return;arSync();arSyncCue();arVoiceCue();arFlashTick()}
 async function arEnter(){arLoad();arOn=true;document.body.classList.add('ar');$('ar').setAttribute('aria-hidden','false');arSpokenDue={};arSpokenPre={};unlockAudio();await arOpenCam();arSync();arWakeSync();if(arVoice&&(!t0||cur<0))speak('AR 錄影模式，請對準濾杯與磅秤')}
-async function arExit(keepSheet){arHideCue();arHideSettings();arStopRecTick();if(arRecording){await arStopRec(false)}arReleaseCam();arOn=false;arPauseAt=0;document.body.classList.remove('ar');$('ar').setAttribute('aria-hidden','true');window.__cueMute=false;arWakeOff();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!keepSheet)arHideSheet();if(ended)$('sec-flavor').scrollIntoView({behavior:'smooth'})}
-function arOnBrewEnd(){arHideCue();arSync();arWakeSync();if(arRecording)arMsg('沖煮完成，錄影仍在進行');else if(arBlob)arShowSheet()}
+async function arExit(keepSheet){arHideCue();arHideSettings();arResetFlash();arStopRecTick();if(arRecording){await arStopRec(false)}arReleaseCam();arOn=false;arPauseAt=0;document.body.classList.remove('ar');$('ar').setAttribute('aria-hidden','true');window.__cueMute=false;arWakeOff();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!keepSheet)arHideSheet();if(ended)$('sec-flavor').scrollIntoView({behavior:'smooth'})}
+function arOnBrewEnd(){arHideCue();arResetFlash();arSync();arWakeSync();if(arRecording)arMsg('沖煮完成，錄影仍在進行');else if(arBlob)arShowSheet()}
 $('aropen').onclick=()=>arEnter();$('aropen2').onclick=()=>arEnter();
 $('ar-exit').onclick=async()=>{if(arRecording&&!confirm('離開 AR 會停止錄影，確定離開？'))return;if(arRecording)await arStopRec(false);if(arBlob){arReleaseCam();arWakeOff();arShowSheet();return}await arExit(false)};
 $('ar-settings-open').onclick=()=>arShowSettings();
@@ -345,7 +369,7 @@ $('ar-record').onclick=async()=>{if(arRecording){await arStopRec(false);if(ended
 $('ar-overlay').onclick=()=>{if(arRecording)return;arOverlay=arOverlay==='stamp'?'raw':'stamp';arSave();arSync()};
 $('ar-pause').onclick=()=>{if(arPauseAt)arResumeTimer();else arPauseTimer()};
 $('ar-go').onclick=async()=>{unlockAudio();if(ended||arPauseAt)return;if(!t0||cur<0){if(cur<0&&!ready){ready=true;renderPlan()}const before=t0;$('go').click();if(!before&&t0)speak('開始悶蒸，目標 '+cum(0)+' ml');arSync();arWakeSync();return}const prev=cur,wasPour=pouring();$('go').click();if(!wasPour&&cur>prev)speak(SL(cur)+'，目標 '+cum(cur)+' ml');arSync()};
-$('ar-reset').onclick=async()=>{if((ready||cur>=0||t0)&&!confirm(arRecording?'重新開始計時？錄影會繼續':'重新開始計時？'))return;arHideCue();arHideSheet();arPauseAt=0;cancelAnimationFrame(raf);events=[];cur=-1;ended=null;t0=0;ready=false;for(const k in act)delete act[k];delete document.body.dataset.alert;resetPourCue();arSpokenDue={};arSpokenPre={};$('timer').textContent='0:00.0';$('remain').textContent='';$('status').textContent='先填好每段注水量';renderPlan();arMsg('');arSync();arWakeSync()};
+$('ar-reset').onclick=async()=>{if((ready||cur>=0||t0)&&!confirm(arRecording?'重新開始計時？錄影會繼續':'重新開始計時？'))return;arHideCue();arHideSheet();arPauseAt=0;cancelAnimationFrame(raf);events=[];cur=-1;ended=null;t0=0;ready=false;for(const k in act)delete act[k];delete document.body.dataset.alert;resetPourCue();arSpokenDue={};arSpokenPre={};arResetFlash();$('timer').textContent='0:00.0';$('remain').textContent='';$('status').textContent='先填好每段注水量';renderPlan();arMsg('');arSync();arWakeSync()};
 $('ar-dl').onclick=()=>{if(!arBlob)return;const a=document.createElement('a');a.href=arBlobUrl||URL.createObjectURL(arBlob);a.download=arStampName();document.body.appendChild(a);a.click();a.remove()};
 $('ar-share').onclick=async()=>{if(!arBlob)return;if(!navigator.share){$('ar-filehint').textContent='此裝置不支援分享，請改用下載';return}const file=new File([arBlob],arStampName(),{type:arBlob.type||'video/webm'});try{if(navigator.canShare&&!navigator.canShare({files:[file]})){$('ar-filehint').textContent='此裝置無法直接分享影片，請改用下載';return}await navigator.share({files:[file],title:'手沖錄影',text:'手沖計時錄影'})}catch(e){if(e&&e.name!=='AbortError')$('ar-filehint').textContent='分享取消或失敗，請改用下載'}};
 $('ar-close').onclick=async()=>{arHideSheet();if(ended)await arExit(false);else arSync()};
