@@ -22,14 +22,14 @@ body.brewing #segc{display:flex;flex-direction:column;justify-content:center;ali
 #seglbl{font-size:17px;font-weight:700;color:#8fd18b;line-height:1.1}#segsec{font-size:58px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#8fd18b}
 #segc.rest #seglbl,#segc.rest #segsec{color:#f0c36b}body.brewing #timer{display:flex;align-items:center;justify-content:center;font-size:74px;letter-spacing:-2px}
 body.brewing #metro{display:flex;position:relative;margin:16px 0 0;padding:0 2px}
-#metro .s{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
-#metro .s:before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:5px;background:#5a6b7d;z-index:0}#metro .s:first-child:before{display:none}
-#metro .d{width:22px;height:22px;border-radius:50%;background:#cfe0ef;border:3px solid #1f2a36;position:relative;z-index:1}
-#metro .s small{font-size:14px;color:#cfe0ef;margin-top:1px;white-space:nowrap;line-height:1.15}#metro .s .amt{font-size:11px;color:#9db0c0;margin-top:0;line-height:1.15;white-space:nowrap}
-#metro .s.done .d{background:#4a3a2e}#metro .s.done small,#metro .s.done .amt{color:#7d6a5a}#metro .s.done:before{background:#7d6a5a}
-#metro .s.here .d{background:#8fd18b;transform:scale(1.35)}#metro .s.here small,#metro .s.here .amt{color:#8fd18b;font-weight:700}
-#metro .s.run:before{height:16px;top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M3 2l5 5-5 5' fill='none' stroke='%238fd18b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x;background-size:12px 14px;-webkit-mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);animation:run .5s linear infinite}
-#metro .s.go .d{background:#f0c36b;transform:scale(1.35);animation:pulse 1.2s ease-in-out infinite}#metro .s.go small,#metro .s.go .amt{color:#f0c36b;font-weight:700}@keyframes run{from{background-position:0 0}to{background-position:12px 0}}
+.metrobar .s,#metro .s{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.metrobar .s:before,#metro .s:before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:5px;background:#5a6b7d;z-index:0}.metrobar .s:first-child:before,#metro .s:first-child:before{display:none}
+.metrobar .d,#metro .d{width:22px;height:22px;border-radius:50%;background:#cfe0ef;border:3px solid #1f2a36;position:relative;z-index:1}
+.metrobar .s small,#metro .s small{font-size:14px;color:#cfe0ef;margin-top:1px;white-space:nowrap;line-height:1.15}.metrobar .s .amt,#metro .s .amt{font-size:11px;color:#9db0c0;margin-top:0;line-height:1.15;white-space:nowrap}
+.metrobar .s.done .d,#metro .s.done .d{background:#4a3a2e}.metrobar .s.done small,.metrobar .s.done .amt,#metro .s.done small,#metro .s.done .amt{color:#7d6a5a}.metrobar .s.done:before,#metro .s.done:before{background:#7d6a5a}
+.metrobar .s.here .d,#metro .s.here .d{background:#8fd18b;transform:scale(1.35)}.metrobar .s.here small,.metrobar .s.here .amt,#metro .s.here small,#metro .s.here .amt{color:#8fd18b;font-weight:700}
+.metrobar .s.run:before,#metro .s.run:before{height:16px;top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M3 2l5 5-5 5' fill='none' stroke='%238fd18b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x;background-size:12px 14px;-webkit-mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);animation:run .5s linear infinite}
+.metrobar .s.go .d,#metro .s.go .d{background:#f0c36b;transform:scale(1.35);animation:pulse 1.2s ease-in-out infinite}.metrobar .s.go small,.metrobar .s.go .amt,#metro .s.go small,#metro .s.go .amt{color:#f0c36b;font-weight:700}@keyframes run{from{background-position:0 0}to{background-position:12px 0}}
 @keyframes pulse{0%,100%{opacity:.4;box-shadow:0 0 0 0 #f0c36b00}50%{opacity:1;box-shadow:0 0 6px 3px #f0c36bcc,0 0 14px 6px #f0c36b66}}
 body.brewing #tgt{display:block;white-space:nowrap;text-align:center;font-size:20px;font-weight:700;color:#f3e9dc;padding:2px 0 4px;line-height:1.2}#tgt b{font-size:48px;color:#e0b483}
 body.brewing #nextinfo{display:none!important}
@@ -55,8 +55,12 @@ body.brewing #topbar{padding-bottom:56px}
 #aropen{margin-top:8px;background:#3d5a73;color:#f3e9dc;font-size:17px;padding:14px}
 body.brewing #aropen{display:none}
 #aropen2{display:none}
-body.brewing #aropen2{display:block;position:absolute;right:10px;top:8px;width:auto;z-index:11;font-size:14px;padding:8px 12px;background:#2c3a49;color:#e0b483;border-radius:10px;font-weight:700}
-body.brewing #timer{padding-right:84px}
+#brewhead{display:none}
+body.brewing #brewhead{display:flex;justify-content:flex-end;align-items:center;min-height:36px;margin:0 0 6px}
+body.brewing #aropen2{display:inline-flex;align-items:center;justify-content:center;position:static;width:auto;z-index:11;font-size:14px;padding:8px 12px;background:#2c3a49;color:#e0b483;border-radius:10px;font-weight:700}
+body.brewing #timer{padding-right:0;min-width:0}
+body.brewing #cells{min-width:0}
+@media (max-width:390px){body.brewing #timer{font-size:64px;letter-spacing:-3px}body.brewing #segc{padding:2px 4px}#seglbl{font-size:15px}#segsec{font-size:48px}}
 body.ar{padding:0!important;overflow:hidden;height:100dvh;background:#000}
 body.ar #sec-params,body.ar #sec-brew,body.ar #sec-flavor,body.ar #sec-export{display:none!important}
 #ar{display:none;position:fixed;inset:0;z-index:40;background:#000;color:#f3e9dc}
@@ -106,19 +110,21 @@ body.ar #ar{display:block}
 #ar-sheet .hint{margin:8px 0 0;color:#cdb9a3;font-size:14px;text-align:center}
 #ar-cue{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden}
 #ar-cue.show{opacity:1;visibility:visible}
-#ar-cue .plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:58%;max-width:88%;padding:16px 22px 18px;border-radius:28px;background:rgba(0,0,0,.42);box-shadow:0 0 36px #000a;text-align:center;transform-origin:top left}
-#ar-cue .seg{font-size:22px;font-weight:800;color:#f3e9dc;letter-spacing:.04em;text-shadow:0 2px 8px #000,0 0 18px #000}
-#ar-cue .add{margin-top:4px;font-size:28px;font-weight:800;color:#e0b483;text-shadow:0 2px 8px #000,0 0 16px #000}
+#ar-cue .plate{position:absolute;left:0;top:0;transform:translate3d(0,0,0) scale(1);transform-origin:top left;padding:0;border:0;background:none;box-shadow:none;text-align:center;white-space:nowrap;will-change:transform}
+#ar-cue .seg,#ar-cue .add,#ar-cue .amt,#ar-cue .amt b,#ar-cue .amt span{white-space:nowrap}
+#ar-cue .seg{font-size:22px;font-weight:800;color:#f3e9dc;letter-spacing:.04em;text-shadow:0 1px 0 #000,0 2px 4px #000,0 0 10px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#ar-cue .add{margin-top:4px;font-size:28px;font-weight:800;color:#e0b483;text-shadow:0 1px 0 #000,0 2px 4px #000,0 0 10px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 #ar-cue .amt{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:2px}
-#ar-cue .amt b{font-size:min(28vw,148px);font-weight:800;line-height:.88;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 10px #000,0 0 22px #000,0 0 2px #000}
-#ar-cue .amt span{font-size:30px;font-weight:800;color:#f3e9dc;text-shadow:0 2px 8px #000}
-#ar-cue.dock .plate{left:12px;top:calc(8px + env(safe-area-inset-top));transform:none;min-width:0;max-width:46%;padding:5px 10px 6px;border-radius:12px;background:rgba(0,0,0,.58);display:flex;align-items:baseline;gap:6px}
-#ar-cue.dock .seg{font-size:12px;letter-spacing:0}
-#ar-cue.dock .add{display:none}
-#ar-cue.dock .amt{gap:3px;margin-top:0}
-#ar-cue.dock .amt b{font-size:26px;line-height:1}
-#ar-cue.dock .amt span{font-size:13px}
-#ar.cue-dock #ar-step{margin-top:22px}
+#ar-cue .amt b{font-size:min(28vw,148px);font-weight:800;line-height:.88;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000,0 3px 8px #000,0 0 14px #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+#ar-cue .amt span{font-size:30px;font-weight:800;color:#f3e9dc;text-shadow:0 1px 0 #000,0 2px 4px #000,0 0 10px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#ar.cue-dock #ar-step{margin-top:var(--cue-dock-gap,28px)}
+#ar-metro{display:flex;position:relative;margin:8px 0 0;padding:6px 4px 4px;border-radius:12px;background:rgba(0,0,0,.42);box-shadow:0 0 16px #0006}
+#ar-metro .d{width:16px;height:16px;border-width:2px;border-color:rgba(0,0,0,.55)}
+#ar-metro .s:before{top:7px;height:4px;background:#8aa0b3}
+#ar-metro .s small{font-size:11px;color:#f3e9dc;text-shadow:0 1px 3px #000}
+#ar-metro .s .amt{font-size:10px;color:#d5e2ee;text-shadow:0 1px 3px #000}
+#ar-metro .s.done small,#ar-metro .s.done .amt{color:#b7a394}
+#ar-metro .s.run:before{top:3px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M3 2l5 5-5 5' fill='none' stroke='%238fd18b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x;background-size:12px 14px;-webkit-mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 25%,#000 80%,#0000);animation:run .5s linear infinite}
 </style></head><body>
 <div id="sec-params" class="card"><h2>☕ 沖煮參數</h2><label>套用沖法</label><div id="presets"></div><div id="pmsg"></div>
 <label>豆子</label><input id="bean" placeholder="例：衣索比亞 耶加雪菲">
@@ -130,7 +136,7 @@ body.ar #ar{display:block}
 <datalist id="dl-dripper"><option>Hario V60<option>Kalita Wave<option>Origami<option>Kono<option>April<option>聰明濾杯</datalist>
 <datalist id="dl-filter"><option>Hario 漂白<option>Hario 無漂白<option>Kalita Wave 185<option>Cafec Abaca<option>Sibarist</datalist>
 </div>
-<div id="sec-brew" class="card"><h2>⏱ 沖煮</h2><div id="topbar"><div id="status" style="text-align:center;font-size:20px;color:#e0b483;min-height:26px">先填好每段注水量</div><div id="cells"><div id="segc"><div id="seglbl">注水中</div><div id="segsec">0</div></div><div id="timer">0:00.0</div></div><div id="metro"></div><div id="tgt"></div><button id="undo2" type="button">↶ 復原</button><div id="actbox">實際到 <input id="act2" type="number" inputmode="decimal" step="0.5"> ml</div><div id="remain" style="text-align:center;font-size:22px;min-height:28px"></div><button id="aropen2" type="button">AR 錄影</button>
+<div id="sec-brew" class="card"><h2>⏱ 沖煮</h2><div id="topbar"><div id="brewhead"><button id="aropen2" type="button">AR 錄影</button></div><div id="status" style="text-align:center;font-size:20px;color:#e0b483;min-height:26px">先填好每段注水量</div><div id="cells"><div id="segc"><div id="seglbl">注水中</div><div id="segsec">0</div></div><div id="timer">0:00.0</div></div><div id="metro" class="metrobar"></div><div id="tgt"></div><button id="undo2" type="button">↶ 復原</button><div id="actbox">實際到 <input id="act2" type="number" inputmode="decimal" step="0.5"> ml</div><div id="remain" style="text-align:center;font-size:22px;min-height:28px"></div>
 </div><div id="footbar"><div id="nextcd"></div><div id="nextinfo"></div><button id="go" style="font-size:24px;padding:22px 8px;background:#8fd18b;margin-top:8px">開始悶蒸</button><div id="gohint" style="text-align:center;font-size:15px;color:#cdb9a3;margin:6px 0">開始倒水的那一刻按</div><button id="aropen" type="button">📷 AR 錄影模式</button></div>
 <div id="plan"></div><div class="btns" id="planbtns" style="margin:8px 0"><button id="addst" style="font-size:17px;padding:12px;background:#5a4636;color:#f3e9dc">＋ 加一段</button><button id="rmst" style="font-size:17px;padding:12px;background:#5a4636;color:#f3e9dc">－ 減一段</button></div><div id="plansum"></div>
 <div class="btns"><button id="undo" disabled style="font-size:16px;padding:12px;background:#cdb9a3">↶ 復原上一步</button><button id="reset" style="font-size:16px;padding:12px;background:#ef8a7a">重新開始</button></div></div>
@@ -150,6 +156,7 @@ body.ar #ar{display:block}
 <div class="ar-top">
 <div class="ar-row"><div class="ar-dock-slot" id="ar-dock"></div><div class="ar-right"><div class="ar-rec" id="ar-rec"><span class="ar-dot"></span><span id="ar-rec-label">待機</span><span id="ar-rec-time">0:00</span></div><div id="ar-elapsed">0:00.0</div></div></div>
 <div id="ar-step">先對準濾杯與磅秤</div>
+<div id="ar-metro" class="metrobar"></div>
 </div>
 <div class="ar-bot">
 <div id="ar-msg"></div>
@@ -187,10 +194,11 @@ let lastCur=-1,t0=0,raf=0,ended=null,events=[],cur=-1,ready=false;const fmt=s=>M
 let plan=JSON.parse(localStorage.getItem('pourover_plan')||'null')||[{g:''},{g:''},{g:''},{g:''}];const act={};
 const SL=i=>i?`第${i}段`:'悶蒸',cum=i=>plan.slice(0,i+1).reduce((a,x)=>a+(+x.g||0),0),savePlan=()=>localStorage.setItem('pourover_plan',JSON.stringify(plan.map(x=>{const o={g:x.g};if(x.at)o.at=x.at;if(x.note)o.note=x.note;return o})));const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const planWhen=x=>x&&x.at?`下一注 ${x.at} 開始`:(x&&x.note?x.note:'');const planHint=x=>x&&x.at?esc(`計畫 ${x.at} 開始`+(x.note?'（'+x.note+'）':'')):(x&&x.note?esc(x.note):'');const parseAt=s=>{if(s==null||s==='')return null;const m=String(s).trim().match(/^(\d+)(?::(\d{1,2}))?$/);return m?(m[2]!=null?+m[1]*60+ +m[2]:+m[1]):null};const gapTxt=i=>{const a=parseAt(plan[i]&&plan[i].at),b=i>0?parseAt(plan[i-1]&&plan[i-1].at):null;return a!=null&&b!=null&&a-b>=0?`間隔 ${a-b} 秒`:''};
 const SE=()=>events.filter(v=>v.si!=null),pouring=()=>{const s=SE();return s.length&&s[s.length-1].stop==null&&!ended},nextStart=i=>{const n=events.find(v=>v.si==i+1);return n?n.sec:null};
-function drawMetro(){const po=pouring(),i2=po?cur:cur+1;$('metro').className=po?'':'rest';
+function drawMetro(){const po=pouring(),i2=po?cur:cur+1;const clsName='metrobar'+(po?'':' rest');$('metro').className=clsName;if($('ar-metro'))$('ar-metro').className=clsName;
 const balls=[{lab:'預備'}].concat(plan.map((x,i)=>({lab:i?String(i):'悶蒸',ml:cum(i)})));
-$('metro').innerHTML=balls.map((b,bi)=>{let cls='';if(cur<0)cls=bi===0?'here':'';else if(po)cls=bi<cur+1?'done':bi===cur+1?'run':'';else if(!ended)cls=bi<cur+1?'done':bi===cur+1?'go':'';else if(bi<=cur+1)cls='done';
+const html=balls.map((b,bi)=>{let cls='';if(cur<0)cls=bi===0?'here':'';else if(po)cls=bi<cur+1?'done':bi===cur+1?'run':'';else if(!ended)cls=bi<cur+1?'done':bi===cur+1?'go':'';else if(bi<=cur+1)cls='done';
 return `<div class="s ${cls}"><div class="d"></div><small>${b.lab}</small>${b.ml!=null?`<span class="amt">${b.ml} ml</span>`:''}</div>`}).join('');
+$('metro').innerHTML=html;if($('ar-metro'))$('ar-metro').innerHTML=html;
 $('tgt').innerHTML=i2<plan.length?`<div class="add">+${+plan[i2].g||0} ml</div><div class="big"><b>${cum(i2)}</b><span class="ml">ml</span></div>`:'等水滴完'}
 function syncAct2(){const i=document.activeElement;if(cur>=0&&i!==$('act2'))$('act2').value=act[cur]??cum(cur)}
 function fitTgt(){const t=$('tgt'),b=t.querySelector('.big b');if(!b||!document.body.classList.contains('brewing'))return;const ad=t.querySelector('.add'),H=t.clientHeight-(ad?ad.offsetHeight:0)-4,W=t.clientWidth-2;let f=Math.min(220,H/0.95);b.style.fontSize=f+'px';let w=t.querySelector('.big').scrollWidth;if(w>W){f=f*W/w;b.style.fontSize=f+'px'}}
@@ -290,11 +298,13 @@ function arStopRec(discard){return new Promise(resolve=>{const finish=()=>{arRec
 function arNextText(){const po=pouring();if(ended)return {main:'沖煮完成',sub:ended!=null?'總時間 '+fmt(ended):'',due:false};if(!t0||cur<0){const p=plan[0]||{};return {main:'準備開始　悶蒸 → 目標 '+cum(0)+' ml (+'+(+p.g||0)+' ml)',sub:planWhen(p)||'對準濾杯與磅秤後開始',due:false}}if(po){const n=cur+1;if(n>=plan.length)return {main:SL(cur)+' 注水中　目標 '+cum(cur)+' ml',sub:'斷水後等水滴完',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';let sub=SL(cur)+' 目標 '+cum(cur)+' ml';if(left!=null)sub=left>0?('還有 '+Math.max(1,Math.ceil(left))+' 秒　'+sub):('現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}const n=cur+1;if(n>=plan.length)return {main:'等水滴完',sub:'水滴完後結束',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null&&t0?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';const sub=left==null?(planWhen(p)||('下一注 '+SL(n))):(left>0?'還有 '+Math.max(1,Math.ceil(left))+' 秒':'現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}
 function arSync(){if(!arOn)return;arSyncCue();window.__cueMute=arOn&&!arChime;const rec=$('ar-rec');rec.classList.toggle('on',arRecording);$('ar-rec-label').textContent=arRecording?'REC':(ended?'完成':(!arStream?'無相機':(arWantRec?'待機':'不錄影')));$('ar-rec-time').textContent=arRecording?arFmtRec((performance.now()-arRecT0)/1000):'0:00';$('ar-elapsed').textContent=ended!=null?fmt(ended):(t0?fmt(now()):'0:00.0');if(ended)$('ar-step').textContent='已沖完';else if(!t0||cur<0)$('ar-step').textContent='先對準濾杯與磅秤';else if(pouring())$('ar-step').textContent=SL(cur)+'　目標 '+cum(cur)+' ml';else if(cur+1<plan.length)$('ar-step').textContent='已斷水　目前到 '+cum(cur)+' ml';else $('ar-step').textContent='等水滴完';const nx=arNextText();$('ar-next').classList.toggle('due',!!nx.due);$('ar-next').innerHTML=esc(nx.main)+(nx.sub?'<small>'+esc(nx.sub)+'</small>':'');$('ar-voice').classList.toggle('on',arVoice);$('ar-chime').classList.toggle('on',arChime);$('ar-record').classList.toggle('on',arWantRec);$('ar-record').disabled=arRecording||!!t0&&!ended;$('ar-overlay').textContent=arOverlay==='stamp'?'壓印資訊':'純畫面';$('ar-overlay').classList.toggle('on',arOverlay==='stamp');$('ar-overlay').disabled=arRecording;const go=$('ar-go');if(ended){go.textContent='已沖完';go.disabled=true;go.className=''}else if(!t0||cur<0){go.disabled=false;go.className='';go.textContent=(arWantRec&&arCanRec())?'開始沖煮並錄影':'開始沖煮'}else if(pouring()){go.disabled=false;go.className='stop';go.textContent='斷水'}else if(cur+1>=plan.length){go.disabled=false;go.className='end';go.textContent='滴完了（結束）'}else{go.disabled=false;go.className='';go.innerHTML='<span class="gl">第'+(cur+1)+'段</span><span class="gs">開始注水</span>'}}
 function arVoiceCue(){if(!arOn||ended||!t0||cur<0)return;const i=cur+1;if(i>=plan.length)return;if(dueAt[i]&&!arSpokenDue[i]){arSpokenDue[i]=1;speak('開始'+SL(i)+'，加 '+(+plan[i].g||0)+' ml，磅秤到 '+cum(i)+' ml')}else if(preAt[i]&&preAt[i][5]&&!arSpokenPre[i]){arSpokenPre[i]=1;speak('五秒後開始'+SL(i)+'，目標 '+cum(i)+' ml')}}
-function arHideCue(){const el=$('ar-cue'),plate=el&&el.querySelector('.plate');if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}if(!el)return;el.classList.remove('show','dock');el.style.opacity='';if(plate){plate.style.transition='none';plate.style.transform=''}document.getElementById('ar').classList.remove('cue-dock');el.setAttribute('aria-hidden','true')}
+function arHideCue(){const el=$('ar-cue'),plate=el&&el.querySelector('.plate');if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}if(!el)return;el.classList.remove('show','dock');el.style.opacity='';if(plate){plate.style.transition='none';plate.style.transform=''}document.getElementById('ar').classList.remove('cue-dock');document.getElementById('ar').style.removeProperty('--cue-dock-gap');el.setAttribute('aria-hidden','true')}
 function arFillCue(i){$('ar-cue-seg').textContent=SL(i);$('ar-cue-add').textContent='+'+(+plan[i].g||0)+' ml';$('ar-cue-amt').textContent=String(cum(i))}
-function arDockCue(animate){const el=$('ar-cue'),plate=el&&el.querySelector('.plate'),root=$('ar');if(!el||!plate)return;if(!animate){plate.style.transition='none';plate.style.transform='';el.classList.add('dock');root.classList.add('cue-dock');return}const first=plate.getBoundingClientRect();el.classList.add('dock');root.classList.add('cue-dock');const last=plate.getBoundingClientRect();const dx=first.left-last.left,dy=first.top-last.top,sx=last.width?first.width/last.width:1,sy=last.height?first.height/last.height:1;plate.style.transition='none';plate.style.transform='translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')';void plate.offsetWidth;plate.style.transition='transform .7s ease';plate.style.transform='translate(0,0) scale(1)'}
-function arShowCue(i){const el=$('ar-cue'),plate=el&&el.querySelector('.plate');if(!el||!plate||i<0||i>=plan.length)return;arCueGen++;const gen=arCueGen;if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}el.classList.remove('show','dock');document.getElementById('ar').classList.remove('cue-dock');plate.style.transition='none';plate.style.transform='';el.style.opacity='1';void el.offsetWidth;arFillCue(i);el.classList.add('show');el.setAttribute('aria-hidden','false');arCueTimer=setTimeout(()=>{if(gen!==arCueGen)return;arDockCue(true)},800)}
-function arSyncCue(){if(!arOn)return;if(ended||!pouring()||cur<0){if($('ar-cue').classList.contains('show')||$('ar-cue').classList.contains('dock'))arHideCue();return}if(!$('ar-cue').classList.contains('show')&&!$('ar-cue').classList.contains('dock')){arFillCue(cur);$('ar-cue').classList.add('show','dock');$('ar-cue').setAttribute('aria-hidden','false');arDockCue(false)}}
+function arCueSafeTop(){const top=document.querySelector('.ar-top');return top?parseFloat(getComputedStyle(top).paddingTop)||10:10}
+function arPlaceCue(dock,animate){const el=$('ar-cue'),plate=el&&el.querySelector('.plate'),root=$('ar');if(!el||!plate)return;const w=plate.offsetWidth,h=plate.offsetHeight;let x,y,s=1;if(dock){const slot=$('ar-dock');const sr=slot?slot.getBoundingClientRect():{left:12,top:arCueSafeTop()};s=Math.min(1,68/Math.max(h,1));x=Math.max(12,sr.left);y=Math.max(8,sr.top);root.style.setProperty('--cue-dock-gap',Math.ceil(h*s+10)+'px');el.classList.add('dock');root.classList.add('cue-dock')}else{x=(el.clientWidth-w)/2;y=(el.clientHeight-h)/2;el.classList.remove('dock');root.classList.remove('cue-dock');root.style.removeProperty('--cue-dock-gap')}plate.style.transition=animate?'transform .7s ease':'none';plate.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+s+')'}
+function arDockCue(animate){arPlaceCue(true,animate)}
+function arShowCue(i){const el=$('ar-cue'),plate=el&&el.querySelector('.plate');if(!el||!plate||i<0||i>=plan.length)return;arCueGen++;const gen=arCueGen;if(arCueTimer){clearTimeout(arCueTimer);arCueTimer=0}el.classList.remove('show','dock');document.getElementById('ar').classList.remove('cue-dock');plate.style.transition='none';plate.style.transform='translate3d(0,0,0) scale(1)';el.style.opacity='1';arFillCue(i);el.classList.add('show');el.setAttribute('aria-hidden','false');void plate.offsetWidth;arPlaceCue(false,false);arCueTimer=setTimeout(()=>{if(gen!==arCueGen)return;arDockCue(true)},800)}
+function arSyncCue(){if(!arOn)return;if(ended||!pouring()||cur<0){if($('ar-cue').classList.contains('show')||$('ar-cue').classList.contains('dock'))arHideCue();return}if(!$('ar-cue').classList.contains('show')&&!$('ar-cue').classList.contains('dock')){arFillCue(cur);$('ar-cue').classList.add('show');$('ar-cue').setAttribute('aria-hidden','false');arDockCue(false)}}
 function arTick(){if(!arOn)return;arSync();arSyncCue();arVoiceCue()}
 async function arEnter(){arLoad();arOn=true;document.body.classList.add('ar');$('ar').setAttribute('aria-hidden','false');arSpokenDue={};arSpokenPre={};unlockAudio();await arOpenCam();if(t0&&!ended&&arWantRec)await arStartRec();arSync();arWakeSync();if(arVoice&&(!t0||cur<0))speak('AR 錄影模式，請對準濾杯與磅秤')}
 async function arExit(keepSheet){arHideCue();if(arRecording){await arStopRec(false)}arReleaseCam();arOn=false;document.body.classList.remove('ar');$('ar').setAttribute('aria-hidden','true');window.__cueMute=false;arWakeOff();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!keepSheet)arHideSheet();if(ended)$('sec-flavor').scrollIntoView({behavior:'smooth'})}
