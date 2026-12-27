@@ -88,20 +88,22 @@ body.ar #ar{display:block}
 .ar-toggles button,.ar-actions button,.ar-subactions button,#ar-sheet button,#ar-settings button{width:auto;font-size:14px;padding:10px 6px;border-radius:12px}
 .ar-toggles button{background:#1f2a36;color:#f3e9dc;border:1px solid #ffffff33;height:48px;min-height:48px;font-size:16px!important}
 .ar-toggles button.on{background:#e0b483;color:#1d1611}
+.ar-actions,.ar-subactions{width:100%;max-width:100%;margin:0;padding:0;box-sizing:border-box}
 .ar-actions{display:block;margin-bottom:6px}
-#ar-go-wrap{position:relative;width:100%;height:64px}
-#ar-go-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ar-go-wrap{position:relative;width:100%;height:64px;box-sizing:border-box;overflow:hidden;border-radius:12px}
+#ar-go-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #ar-go-ring.hide{opacity:0}
 #ar-go-track,#ar-go-prog{fill:none;stroke-linejoin:round;stroke-linecap:round}
-#ar-go-track{stroke:rgba(29,22,17,.38);stroke-width:4}
-#ar-go-prog{stroke:#1d1611;stroke-width:4}
+#ar-go-track{stroke:rgba(0,0,0,.72);stroke-width:6}
+#ar-go-prog{stroke:#ffffff;stroke-width:6;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.55))}
+#ar-go-ring.urgent #ar-go-prog{stroke:#ff4d4f;filter:drop-shadow(0 0 1.5px rgba(255,77,79,.95)) drop-shadow(0 0 4px rgba(255,77,79,.7))}
 .ar-subactions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #ar-settings{display:none;position:absolute;inset:0;z-index:6;background:#0008;align-items:flex-end;justify-content:center;pointer-events:auto}
 #ar-settings.show{display:flex}
 #ar-settings .box{width:100%;max-width:520px;background:#2b211a;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 #ar-settings h3{margin:0 0 10px;color:#e0b483;font-size:20px}
 #ar-settings #ar-settings-close{display:block;width:100%;height:48px;background:#cdb9a3;color:#1d1611;font-size:16px!important}
-#ar-go{width:100%;background:#8fd18b;color:#1d1611;font-size:22px!important;padding:6px 8px!important;height:64px;min-height:64px}
+#ar-go{position:absolute;left:7px;right:7px;top:7px;bottom:7px;width:auto;height:auto;min-height:0;margin:0;box-sizing:border-box;border-radius:8px;background:#8fd18b;color:#1d1611;font-size:22px!important;padding:4px 8px!important}
 #ar-go .gl{display:block;font-size:20px;font-weight:700;line-height:1.05}#ar-go .gs{display:block;font-size:14px;font-weight:700;line-height:1.15;margin-top:1px}
 #ar-go.stop{background:#f0c36b}
 #ar-go.end{background:#ef8a7a}
@@ -344,7 +346,7 @@ function arStepText(){if(ended)return '已沖完';if(!t0||cur<0)return '先對�
 function arFmtCd(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function arStageCountdown(){if(ended||!t0||cur<0)return null;const n=cur+1;if(n>=plan.length)return null;const nextAt=parseAt(plan[n]&&plan[n].at);if(nextAt==null)return null;const startAt=parseAt(plan[cur]&&plan[cur].at);const origin=startAt!=null?startAt:0;const span=Math.max(.001,nextAt-origin);const left=nextAt-now();const remain=Math.max(0,left);return {left,remain,span,frac:Math.max(0,Math.min(1,remain/span)),due:left<=0}}
 function arRoundRectCcw(w,h,r,inset){const x=inset,y=inset,W=Math.max(0,w-inset*2),H=Math.max(0,h-inset*2),rr=Math.max(0,Math.min(r,W/2,H/2));return 'M'+(x+W/2)+' '+y+'H'+(x+rr)+'A'+rr+' '+rr+' 0 0 0 '+x+' '+(y+rr)+'V'+(y+H-rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+rr)+' '+(y+H)+'H'+(x+W-rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+W)+' '+(y+H-rr)+'V'+(y+rr)+'A'+rr+' '+rr+' 0 0 0 '+(x+W-rr)+' '+y+'H'+(x+W/2)}
-function arSyncRing(cd){const wrap=$('ar-go-wrap'),svg=$('ar-go-ring'),track=$('ar-go-track'),prog=$('ar-go-prog'),go=$('ar-go');if(!wrap||!svg||!track||!prog||!go)return;const show=!!cd;svg.classList.toggle('hide',!show);if(!show)return;const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;const rad=parseFloat(getComputedStyle(go).borderRadius)||12;const d=arRoundRectCcw(w,h,rad,2);if(track.getAttribute('d')!==d){svg.setAttribute('viewBox','0 0 '+w+' '+h);track.setAttribute('d',d);prog.setAttribute('d',d)}const len=prog.getTotalLength()||1,remainLen=len*cd.frac;prog.style.strokeDasharray=remainLen+' '+len;prog.style.strokeDashoffset=String(remainLen-len)}
+function arSyncRing(cd){const wrap=$('ar-go-wrap'),svg=$('ar-go-ring'),track=$('ar-go-track'),prog=$('ar-go-prog');if(!wrap||!svg||!track||!prog)return;const show=!!cd;svg.classList.toggle('hide',!show);svg.classList.toggle('urgent',!!(cd&&cd.remain<=5));if(!show)return;const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;const rad=parseFloat(getComputedStyle(wrap).borderRadius)||12;const d=arRoundRectCcw(w,h,rad,3);if(track.getAttribute('d')!==d){svg.setAttribute('viewBox','0 0 '+w+' '+h);track.setAttribute('d',d);prog.setAttribute('d',d)}const len=prog.getTotalLength()||1,remainLen=len*cd.frac;prog.style.strokeDasharray=remainLen+' '+len;prog.style.strokeDashoffset=String(remainLen-len)}
 function arSyncCountdown(){const el=$('ar-cd');if(!el)return;const cd=arStageCountdown();if(!cd){el.textContent='—';el.classList.add('idle');el.classList.remove('due');arSyncRing(null);return}el.classList.remove('idle');el.classList.toggle('due',!!cd.due);el.textContent=cd.due?'0:00':arFmtCd(cd.remain);arSyncRing(cd)}
 function arMetroStatus(){const nx=arNextText();if(ended)return {text:'沖煮完成 · 總時間 '+fmt(ended||0),due:false};if(!t0||cur<0)return {text:'準備開始',due:false};if(nx.due){const n=cur+1;return {text:'現在開始 '+SL(Math.min(n,plan.length-1)),due:true}}if(pouring()){const n=cur+1;if(n>=plan.length)return {text:'斷水後等水滴完',due:false};const p=plan[n];return {text:'下一段 '+(p.at||'—')+' · +'+(+p.g||0)+' ml',due:false}}const n=cur+1;if(n>=plan.length)return {text:'等水滴完',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null&&t0?at-now():null;return {text:left!=null&&left<=0?'現在開始 '+SL(n):('下一段 '+(p.at||'—')+' · +'+(+p.g||0)+' ml'),due:left!=null&&left<=0}}
 function arNextText(){const po=pouring();if(ended)return {main:'沖煮完成',sub:ended!=null?'總時間 '+fmt(ended):'',due:false};if(!t0||cur<0){const p=plan[0]||{};return {main:'準備開始　悶蒸 → 目標 '+cum(0)+' ml (+'+(+p.g||0)+' ml)',sub:planWhen(p)||'對準濾杯與磅秤後開始',due:false}}if(po){const n=cur+1;if(n>=plan.length)return {main:SL(cur)+' 注水中　目標 '+cum(cur)+' ml',sub:'斷水後等水滴完',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';let sub=SL(cur)+' 目標 '+cum(cur)+' ml';if(left!=null)sub=left>0?('還有 '+Math.max(1,Math.ceil(left))+' 秒　'+sub):('現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}const n=cur+1;if(n>=plan.length)return {main:'等水滴完',sub:'水滴完後結束',due:false};const p=plan[n],at=parseAt(p&&p.at),left=at!=null&&t0?at-now():null;const main='下一段 '+(p.at||'—')+' → 目標 '+cum(n)+' ml (+'+(+p.g||0)+' ml)';const sub=left==null?(planWhen(p)||('下一注 '+SL(n))):(left>0?'還有 '+Math.max(1,Math.ceil(left))+' 秒':'現在開始 '+SL(n));return {main,sub,due:left!=null&&left<=0}}
