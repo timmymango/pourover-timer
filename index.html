@@ -84,19 +84,25 @@ body.ar #ar{display:block}
 #ar-next{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#000a;border:1px solid #ffffff33;font-size:20px;font-weight:800;line-height:1.3;text-align:center;text-shadow:0 1px 4px #000;height:78px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #ar-next.due{background:#8fd18bcc;color:#1d1611;text-shadow:none}
 #ar-next small{display:block;font-size:15px;font-weight:700;margin-top:2px;opacity:.95;min-height:1.2em;line-height:1.2}
-.ar-toggles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
-.ar-toggles button,.ar-actions button,.ar-subactions button,#ar-sheet button{width:auto;font-size:14px;padding:10px 6px;border-radius:12px}
-.ar-toggles button{background:#1f2a36cc;color:#f3e9dc;border:1px solid #ffffff33;height:42px;min-height:42px}
+.ar-toggles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px}
+.ar-toggles button,.ar-actions button,.ar-subactions button,#ar-sheet button,#ar-settings button{width:auto;font-size:14px;padding:10px 6px;border-radius:12px}
+.ar-toggles button{background:#1f2a36;color:#f3e9dc;border:1px solid #ffffff33;height:48px;min-height:48px;font-size:16px!important}
 .ar-toggles button.on{background:#e0b483;color:#1d1611}
 .ar-actions{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
-.ar-subactions{display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:8px}
+.ar-subactions{display:grid;grid-template-columns:1.15fr .85fr .85fr .85fr;gap:8px}
+#ar-settings{display:none;position:absolute;inset:0;z-index:6;background:#0008;align-items:flex-end;justify-content:center;pointer-events:auto}
+#ar-settings.show{display:flex}
+#ar-settings .box{width:100%;max-width:520px;background:#2b211a;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#ar-settings h3{margin:0 0 10px;color:#e0b483;font-size:20px}
+#ar-settings #ar-settings-close{display:block;width:100%;height:48px;background:#cdb9a3;color:#1d1611;font-size:16px!important}
 #ar-record{background:#2c3a49;color:#f3e9dc;font-size:16px!important;height:48px;min-height:48px;width:100%}
 #ar-record.on{background:#ef8a7a;color:#1d1611}
 #ar-go{background:#8fd18b;color:#1d1611;font-size:28px!important;padding:10px 8px!important;height:96px;min-height:96px;width:100%}
 #ar-go .gl{display:block;font-size:1.05em;font-weight:700;line-height:1.1}#ar-go .gs{display:block;font-size:.7em;font-weight:700;line-height:1.2;margin-top:.12em}
 #ar-go.stop{background:#f0c36b}
 #ar-go.end{background:#ef8a7a}
-#ar-pause,#ar-reset,#ar-exit{height:56px;min-height:56px;font-size:16px!important}
+#ar-pause,#ar-settings-open,#ar-reset,#ar-exit{height:56px;min-height:56px;font-size:16px!important}
+#ar-settings-open{background:#2c3a49;color:#f3e9dc}
 #ar-pause{font-size:20px!important;font-weight:800}
 #ar-pause{background:#f0c36b;color:#1d1611}
 #ar-pause.on{background:#8fd18b}
@@ -165,19 +171,26 @@ body.ar #ar{display:block}
 <div class="ar-bot">
 <div id="ar-msg"></div>
 <div id="ar-next">下一段 —</div>
-<div class="ar-toggles">
-<button type="button" id="ar-voice">語音</button>
-<button type="button" id="ar-chime">音效</button>
-<button type="button" id="ar-overlay">純畫面</button>
-</div>
 <div class="ar-actions">
 <button type="button" id="ar-record">開始錄影</button>
 <button type="button" id="ar-go">開始沖煮</button>
 </div>
 <div class="ar-subactions">
 <button type="button" id="ar-pause" disabled>暫停</button>
+<button type="button" id="ar-settings-open">設定</button>
 <button type="button" id="ar-reset">重設</button>
 <button type="button" id="ar-exit">離開</button>
+</div>
+</div>
+<div id="ar-settings" aria-hidden="true">
+<div class="box">
+<h3>設定</h3>
+<div class="ar-toggles">
+<button type="button" id="ar-voice">語音</button>
+<button type="button" id="ar-chime">音效</button>
+<button type="button" id="ar-overlay">純畫面</button>
+</div>
+<button type="button" id="ar-settings-close">關閉</button>
 </div>
 </div>
 <div id="ar-sheet">
@@ -293,6 +306,8 @@ function speak(text){if(!arOn||!arVoice||!window.speechSynthesis||!text)return;t
 function arClearBlob(){if(arBlobUrl){try{URL.revokeObjectURL(arBlobUrl)}catch(e){}arBlobUrl=''}arBlob=null;arChunks=[];const pv=$('ar-preview');if(pv){pv.removeAttribute('src');pv.load()}}
 function arShowSheet(){if(!arBlob)return;arBlobUrl=URL.createObjectURL(arBlob);$('ar-preview').src=arBlobUrl;$('ar-filehint').textContent=arStampName();$('ar-share').style.display='';$('ar-close').textContent=ended?'關閉並填寫風味':'關閉';$('ar-sheet').classList.add('show')}
 function arHideSheet(){$('ar-sheet').classList.remove('show')}
+function arShowSettings(){const el=$('ar-settings');el.classList.add('show');el.setAttribute('aria-hidden','false')}
+function arHideSettings(){const el=$('ar-settings');if(!el)return;el.classList.remove('show');el.setAttribute('aria-hidden','true')}
 function arCamError(err){const name=err&&err.name||'';if(!window.isSecureContext)return '需要 HTTPS 才能使用相機與錄影。一般計時仍可正常使用。';if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return '此瀏覽器不支援相機。一般計時仍可正常使用。';if(name==='NotAllowedError'||name==='PermissionDeniedError')return '未取得相機權限。請在瀏覽器設定允許相機後再試。一般計時仍可正常使用。';if(name==='NotFoundError'||name==='DevicesNotFoundError')return '找不到可用的相機。一般計時仍可正常使用。';if(name==='NotReadableError')return '相機正被其他程式使用，請關閉後再試。';return '無法開啟相機'+(err&&err.message?'：'+err.message:'')+'。一般計時仍可正常使用。'}
 async function arGetStream(){const tries=[{audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}},{audio:false,video:{facingMode:{ideal:'environment'}}},{audio:false,video:true}];let last=null;for(const c of tries){try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){last=e}}throw last||new Error('camera')}
 async function arOpenCam(){arCamErr='';$('ar').classList.remove('no-cam');arMsg('');if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){arCamErr=arCamError();$('ar').classList.add('no-cam');$('ar-fallback').textContent=arCamErr;return false}try{arReleaseCam();arStream=await arGetStream();const v=$('ar-video');v.setAttribute('playsinline','');v.muted=true;v.srcObject=arStream;await v.play().catch(()=>{});return true}catch(e){arCamErr=arCamError(e);$('ar').classList.add('no-cam');$('ar-fallback').textContent=arCamErr;return false}}
@@ -319,10 +334,13 @@ function arShowCue(i){const el=$('ar-cue'),plate=el&&el.querySelector('.plate');
 function arSyncCue(){if(!arOn)return;if(ended||!pouring()||cur<0){if($('ar-cue').classList.contains('show')||$('ar-cue').classList.contains('dock'))arHideCue();return}if(!$('ar-cue').classList.contains('show')&&!$('ar-cue').classList.contains('dock')){arFillCue(cur);$('ar-cue').classList.add('show');$('ar-cue').setAttribute('aria-hidden','false');arDockCue(false)}}
 function arTick(){if(!arOn)return;arSync();arSyncCue();arVoiceCue()}
 async function arEnter(){arLoad();arOn=true;document.body.classList.add('ar');$('ar').setAttribute('aria-hidden','false');arSpokenDue={};arSpokenPre={};unlockAudio();await arOpenCam();arSync();arWakeSync();if(arVoice&&(!t0||cur<0))speak('AR 錄影模式，請對準濾杯與磅秤')}
-async function arExit(keepSheet){arHideCue();arStopRecTick();if(arRecording){await arStopRec(false)}arReleaseCam();arOn=false;arPauseAt=0;document.body.classList.remove('ar');$('ar').setAttribute('aria-hidden','true');window.__cueMute=false;arWakeOff();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!keepSheet)arHideSheet();if(ended)$('sec-flavor').scrollIntoView({behavior:'smooth'})}
+async function arExit(keepSheet){arHideCue();arHideSettings();arStopRecTick();if(arRecording){await arStopRec(false)}arReleaseCam();arOn=false;arPauseAt=0;document.body.classList.remove('ar');$('ar').setAttribute('aria-hidden','true');window.__cueMute=false;arWakeOff();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!keepSheet)arHideSheet();if(ended)$('sec-flavor').scrollIntoView({behavior:'smooth'})}
 function arOnBrewEnd(){arHideCue();arSync();arWakeSync();if(arRecording)arMsg('沖煮完成，錄影仍在進行');else if(arBlob)arShowSheet()}
 $('aropen').onclick=()=>arEnter();$('aropen2').onclick=()=>arEnter();
 $('ar-exit').onclick=async()=>{if(arRecording&&!confirm('離開 AR 會停止錄影，確定離開？'))return;if(arRecording)await arStopRec(false);if(arBlob){arReleaseCam();arWakeOff();arShowSheet();return}await arExit(false)};
+$('ar-settings-open').onclick=()=>arShowSettings();
+$('ar-settings-close').onclick=()=>arHideSettings();
+$('ar-settings').onclick=e=>{if(e.target===$('ar-settings'))arHideSettings()};
 $('ar-voice').onclick=()=>{arVoice=!arVoice;arSave();arSync();if(!arVoice)try{speechSynthesis.cancel()}catch(e){}};
 $('ar-chime').onclick=()=>{arChime=!arChime;arSave();arSync()};
 $('ar-record').onclick=async()=>{if(arRecording){await arStopRec(false);if(ended||!t0)arShowSheet();else arMsg('錄影已儲存');return}if(arBlob&&!confirm('開始新錄影會取代上一支影片，確定？'))return;await arStartRec()};
