@@ -311,7 +311,7 @@ $('copy').onclick=async()=>{refreshOut();const t=$('out').value,m=$('cmsg');try{
 $('dljson').onclick=()=>{const b=buildBody(),u=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='pourover-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())})()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 const ARKEY='pourover_ar';
-let arOn=false,arStream=null,arRecorder=null,arChunks=[],arBlob=null,arBlobUrl='',arMime='',arCap=null,arStampRaf=0,arRecRaf=0,arRecording=false,arWake=null,arOverlay='raw',arVoice=true,arChime=true,arSpokenDue={},arSpokenPre={},arCamErr='',arCueTimer=0,arCueGen=0,arFlashSeen={},arFlashStage=-1;
+let arOn=false,arStream=null,arRecorder=null,arChunks=[],arBlob=null,arBlobUrl='',arMime='',arCap=null,arStampRaf=0,arRecRaf=0,arRecording=false,arRecStartedAt=0,arWake=null,arOverlay='raw',arVoice=true,arChime=true,arSpokenDue={},arSpokenPre={},arCamErr='',arCueTimer=0,arCueGen=0,arFlashSeen={},arFlashStage=-1;
 function arLoad(){try{const o=JSON.parse(localStorage.getItem(ARKEY)||'{}');if(o.overlay==='stamp'||o.overlay==='raw')arOverlay=o.overlay;if(typeof o.voice==='boolean')arVoice=o.voice;if(typeof o.chime==='boolean')arChime=o.chime}catch(e){}}
 function arSave(){localStorage.setItem(ARKEY,JSON.stringify({overlay:arOverlay,voice:arVoice,chime:arChime}))}
 function arMsg(t){const el=$('ar-msg');if(!el)return;el.textContent=t||'';el.classList.toggle('show',!!t)}
@@ -339,8 +339,304 @@ function arCanRec(){return !!(arStream&&window.MediaRecorder)}
 async function arWaitVideo(){const v=$('ar-video');if(v&&v.videoWidth)return;await new Promise(res=>{const t=setTimeout(res,1500);if(!v){clearTimeout(t);res();return}v.onloadedmetadata=()=>{clearTimeout(t);res()}})}
 function arStopRecTick(){if(arRecRaf){cancelAnimationFrame(arRecRaf);arRecRaf=0}}
 function arRecTick(){if(!arOn||!arRecording){arRecRaf=0;return}arSync();arRecRaf=requestAnimationFrame(arRecTick)}
-async function arStartRec(){if(!arOn||arRecording)return;if(!arStream){arMsg('尚未開啟相機，無法錄影');return}if(!window.MediaRecorder){arMsg('此瀏覽器不支援錄影，仍可使用 AR 畫面與計時');return}arMime=pickMime();arChunks=[];arClearBlob();let src=arStream;try{if(arOverlay==='stamp'){await arWaitVideo();const c=$('ar-canvas');arDrawStamp();if(!c.width||!c.height){c.width=1280;c.height=720;arDrawStamp()}arCap=c.captureStream(30);src=arCap}const opt=arMime?{mimeType:arMime}:undefined;arRecorder=new MediaRecorder(src,opt);arMime=arRecorder.mimeType||arMime;arRecorder.ondataavailable=e=>{if(e.data&&e.data.size)arChunks.push(e.data)};arRecorder.onerror=()=>{arMsg('錄影發生錯誤，已停止錄影');arRecording=false;arStopRecTick()};arRecording=true;if(arOverlay==='stamp')arStampLoop();arRecorder.start(1000);arMsg('');arSync();arWakeSync();arStopRecTick();arRecTick()}catch(e){arStopStamp();arStopCap();arStopRecTick();arRecording=false;arMsg('無法開始錄影，仍可繼續 AR 計時')}}
-function arStopRec(discard){return new Promise(resolve=>{const finish=()=>{arRecording=false;arStopRecTick();arStopStamp();arStopCap();if(discard)arClearBlob();else if(arChunks.length)arBlob=new Blob(arChunks,{type:arMime||'video/webm'});arRecorder=null;arSync();arWakeSync();resolve()};if(!arRecorder||arRecorder.state==='inactive'){finish();return}arRecorder.onstop=finish;try{arRecorder.requestData()}catch(e){}try{arRecorder.stop()}catch(e){finish()}})}
+function arEbmlVint(u8, i, keepMarker) {
+  if (i >= u8.length) throw new Error('ebml eof');
+  const first = u8[i];
+  let len = 1;
+  let mask = 0x80;
+  while (len < 8 && !(first & mask)) {
+    len += 1;
+    mask >>= 1;
+  }
+  if (!(first & mask)) throw new Error('ebml vint');
+  let value = keepMarker ? first : (first & (mask - 1));
+  for (let n = 1; n < len; n++) {
+    if (i + n >= u8.length) throw new Error('ebml eof');
+    value = value * 256 + u8[i + n];
+  }
+  const unknown = !keepMarker && value === 2 ** (7 * len) - 1;
+  return { len, value, unknown };
+}
+
+function arEbmlSizeLen(value, minLen) {
+  let len = minLen || 1;
+  while (len < 8 && value > 2 ** (7 * len) - 2) len += 1;
+  if (value > 2 ** (7 * len) - 2) throw new Error('ebml size');
+  return len;
+}
+
+function arEbmlWriteSize(value, len) {
+  const out = new Uint8Array(len);
+  let v = value;
+  for (let i = len - 1; i >= 0; i--) {
+    out[i] = v & 0xff;
+    v = Math.floor(v / 256);
+  }
+  out[0] |= 1 << (8 - len);
+  return out;
+}
+
+function arEbmlWriteUint(value, len) {
+  const out = new Uint8Array(len);
+  let v = value;
+  for (let i = len - 1; i >= 0; i--) {
+    out[i] = v & 0xff;
+    v = Math.floor(v / 256);
+  }
+  if (v) throw new Error('ebml uint overflow');
+  return out;
+}
+
+function arPatchWebmDuration(u8, durationMs) {
+  const ebml = arEbmlVint(u8, 0, true);
+  if (ebml.value !== 0x1a45dfa3) throw new Error('not webm');
+  const ebmlSize = arEbmlVint(u8, ebml.len, false);
+  const segAt = ebml.len + ebmlSize.len + (ebmlSize.unknown ? 0 : ebmlSize.value);
+  const segId = arEbmlVint(u8, segAt, true);
+  if (segId.value !== 0x18538067) throw new Error('no segment');
+  const segSize = arEbmlVint(u8, segAt + segId.len, false);
+  const segData = segAt + segId.len + segSize.len;
+  const segEnd = segSize.unknown ? u8.length : segData + segSize.value;
+  if (segEnd > u8.length) throw new Error('segment truncated');
+
+  let info = null;
+  let i = segData;
+  while (i < segEnd) {
+    const id = arEbmlVint(u8, i, true);
+    const size = arEbmlVint(u8, i + id.len, false);
+    const data = i + id.len + size.len;
+    const end = size.unknown ? segEnd : data + size.value;
+    if (end > segEnd) throw new Error('child truncated');
+    if (id.value === 0x1549a966) {
+      info = { start: i, idLen: id.len, sizeLen: size.len, size: size.value, unknown: size.unknown, data, end };
+      break;
+    }
+    if (size.unknown) break;
+    i = end;
+  }
+  if (!info || info.unknown) throw new Error('no info');
+
+  let timecodeScale = 1000000;
+  let durationEl = null;
+  i = info.data;
+  while (i < info.end) {
+    const id = arEbmlVint(u8, i, true);
+    const size = arEbmlVint(u8, i + id.len, false);
+    const data = i + id.len + size.len;
+    const end = size.unknown ? info.end : data + size.value;
+    if (end > info.end) throw new Error('info child truncated');
+    if (id.value === 0x2ad7b1) {
+      let scale = 0;
+      for (let n = data; n < end; n++) scale = scale * 256 + u8[n];
+      if (scale > 0) timecodeScale = scale;
+    } else if (id.value === 0x4489) {
+      durationEl = { start: i, end, data, size: size.value };
+    }
+    if (size.unknown) break;
+    i = end;
+  }
+
+  const durationValue = durationMs * 1000000 / timecodeScale;
+  const durationBytes = new Uint8Array(8);
+  new DataView(durationBytes.buffer).setFloat64(0, durationValue, false);
+  const durationElem = new Uint8Array(11);
+  durationElem[0] = 0x44;
+  durationElem[1] = 0x89;
+  durationElem[2] = 0x88;
+  durationElem.set(durationBytes, 3);
+
+  let nextInfo;
+  if (durationEl) {
+    nextInfo = new Uint8Array(info.end - info.data - (durationEl.end - durationEl.start) + durationElem.length);
+    nextInfo.set(u8.subarray(info.data, durationEl.start), 0);
+    nextInfo.set(durationElem, durationEl.start - info.data);
+    nextInfo.set(u8.subarray(durationEl.end, info.end), durationEl.start - info.data + durationElem.length);
+  } else {
+    nextInfo = new Uint8Array(info.end - info.data + durationElem.length);
+    nextInfo.set(u8.subarray(info.data, info.end), 0);
+    nextInfo.set(durationElem, info.end - info.data);
+  }
+
+  const newInfoSizeLen = arEbmlSizeLen(nextInfo.length, info.sizeLen);
+  const newInfoHeader =  info.idLen + newInfoSizeLen;
+  const oldInfoHeader = info.idLen + info.sizeLen;
+  const delta = (newInfoHeader + nextInfo.length) - (oldInfoHeader + (info.end - info.data));
+  const out = new Uint8Array(u8.length + delta);
+  out.set(u8.subarray(0, info.start), 0);
+  out.set(u8.subarray(info.start, info.start + info.idLen), info.start);
+  out.set(arEbmlWriteSize(nextInfo.length, newInfoSizeLen), info.start + info.idLen);
+  out.set(nextInfo, info.start + newInfoHeader);
+  const newInfoEnd = info.start + newInfoHeader + nextInfo.length;
+  out.set(u8.subarray(info.end), newInfoEnd);
+
+  if (!segSize.unknown) {
+    const newSegSize = segSize.value + delta;
+    const newSegSizeLen = arEbmlSizeLen(newSegSize, segSize.len);
+    if (newSegSizeLen !== segSize.len) throw new Error('segment size width');
+    out.set(arEbmlWriteSize(newSegSize, segSize.len), segAt + segId.len);
+  }
+
+  if (delta !== 0) {
+    const shiftFrom = info.end;
+    const newSegData = segData;
+    const fixPos = (absData, dataLen) => {
+      let pos = 0;
+      for (let n = 0; n < dataLen; n++) pos = pos * 256 + out[absData + n];
+      const target = newSegData + pos;
+      if (target >= shiftFrom) {
+        const updated = pos + delta;
+        out.set(arEbmlWriteUint(updated, dataLen), absData);
+      }
+    };
+    const walkFix = (start, end) => {
+      let p = start;
+      while (p < end) {
+        const id = arEbmlVint(out, p, true);
+        const size = arEbmlVint(out, p + id.len, false);
+        const data = p + id.len + size.len;
+        const childEnd = size.unknown ? end : data + size.value;
+        if (childEnd > end) throw new Error('fix truncated');
+        if (id.value === 0x53ac || id.value === 0xf1) fixPos(data, size.value);
+        else if (id.value === 0x114d9b74 || id.value === 0x4dbb || id.value === 0x1c53bb6b || id.value === 0xbb || id.value === 0xb7) {
+          if (!size.unknown) walkFix(data, childEnd);
+        }
+        if (size.unknown) break;
+        p = childEnd;
+      }
+    };
+    walkFix(newSegData, out.length);
+  }
+  return out;
+}
+
+function arMp4Boxes(u8, start, end, visit) {
+  let i = start;
+  while (i + 8 <= end) {
+    let size = ((u8[i] << 24) | (u8[i + 1] << 16) | (u8[i + 2] << 8) | u8[i + 3]) >>> 0;
+    const type = String.fromCharCode(u8[i + 4], u8[i + 5], u8[i + 6], u8[i + 7]);
+    let header = 8;
+    if (size === 1) {
+      if (i + 16 > end) throw new Error('mp4 largesize');
+      size = 0;
+      for (let n = 0; n < 8; n++) size = size * 256 + u8[i + 8 + n];
+      header = 16;
+    } else if (size === 0) {
+      size = end - i;
+    }
+    if (size < header || i + size > end) throw new Error('mp4 box');
+    visit({ start: i, size, header, type, data: i + header, end: i + size });
+    i += size;
+  }
+}
+
+function arMp4ReadU32(u8, i) {
+  return ((u8[i] << 24) | (u8[i + 1] << 16) | (u8[i + 2] << 8) | u8[i + 3]) >>> 0;
+}
+
+function arMp4ReadU64(u8, i) {
+  return arMp4ReadU32(u8, i) * 2 ** 32 + arMp4ReadU32(u8, i + 4);
+}
+
+function arMp4WriteU32(u8, i, value) {
+  u8[i] = (value >>> 24) & 0xff;
+  u8[i + 1] = (value >>> 16) & 0xff;
+  u8[i + 2] = (value >>> 8) & 0xff;
+  u8[i + 3] = value & 0xff;
+}
+
+function arMp4WriteU64(u8, i, value) {
+  arMp4WriteU32(u8, i, Math.floor(value / 2 ** 32));
+  arMp4WriteU32(u8, i + 4, value >>> 0);
+}
+
+function arPatchMp4Duration(u8, durationMs) {
+  const out = new Uint8Array(u8);
+  let movieTimescale = 0;
+  let patched = false;
+
+  const patchFull = (box, kind) => {
+    const version = out[box.data];
+    if (kind === 'mvhd' || kind === 'mdhd') {
+      const tsAt = box.data + (version === 1 ? 20 : 12);
+      const durAt = box.data + (version === 1 ? 24 : 16);
+      const timescale = arMp4ReadU32(out, tsAt);
+      if (!timescale) return;
+      if (kind === 'mvhd') movieTimescale = timescale;
+      const current = version === 1 ? arMp4ReadU64(out, durAt) : arMp4ReadU32(out, durAt);
+      const currentMs = current * 1000 / timescale;
+      const next = Math.round(durationMs * timescale / 1000);
+      if (kind === 'mvhd' || current === 0 || currentMs + 250 < durationMs) {
+        if (version === 1) arMp4WriteU64(out, durAt, next);
+        else {
+          if (next > 0xffffffff) throw new Error('mp4 duration overflow');
+          arMp4WriteU32(out, durAt, next);
+        }
+        patched = true;
+      }
+    } else if (kind === 'tkhd') {
+      if (!movieTimescale) return;
+      const durAt = box.data + (version === 1 ? 28 : 20);
+      const current = version === 1 ? arMp4ReadU64(out, durAt) : arMp4ReadU32(out, durAt);
+      const currentMs = current * 1000 / movieTimescale;
+      const next = Math.round(durationMs * movieTimescale / 1000);
+      if (current === 0 || currentMs + 250 < durationMs) {
+        if (version === 1) arMp4WriteU64(out, durAt, next);
+        else {
+          if (next > 0xffffffff) throw new Error('mp4 duration overflow');
+          arMp4WriteU32(out, durAt, next);
+        }
+        patched = true;
+      }
+    } else if (kind === 'mehd') {
+      if (!movieTimescale) return;
+      const durAt = box.data + 4;
+      const current = version === 1 ? arMp4ReadU64(out, durAt) : arMp4ReadU32(out, durAt);
+      const currentMs = current * 1000 / movieTimescale;
+      const next = Math.round(durationMs * movieTimescale / 1000);
+      if (version === 1) arMp4WriteU64(out, durAt, next);
+      else {
+        if (next > 0xffffffff) throw new Error('mp4 duration overflow');
+        arMp4WriteU32(out, durAt, next);
+      }
+      patched = true;
+    }
+  };
+
+  const walk = (start, end) => {
+    arMp4Boxes(out, start, end, (box) => {
+      if (box.type === 'mvhd' || box.type === 'mdhd' || box.type === 'tkhd' || box.type === 'mehd') patchFull(box, box.type);
+      if (box.type === 'moov' || box.type === 'trak' || box.type === 'mdia' || box.type === 'mvex') walk(box.data, box.end);
+    });
+  };
+
+  let sawFtyp = false;
+  let sawMoov = false;
+  arMp4Boxes(out, 0, out.length, (box) => {
+    if (box.type === 'ftyp') sawFtyp = true;
+    if (box.type === 'moov') {
+      sawMoov = true;
+      walk(box.data, box.end);
+    }
+  });
+  if (!sawFtyp || !sawMoov || !patched) throw new Error('mp4 unpatched');
+  return out;
+}
+
+async function arFixVideoDuration(blob, durationMs) {
+  try {
+    const ms = Math.max(0, Math.round(durationMs || 0));
+    const u8 = new Uint8Array(await blob.arrayBuffer());
+    let out = null;
+    if (u8.length >= 4 && u8[0] === 0x1a && u8[1] === 0x45 && u8[2] === 0xdf && u8[3] === 0xa3) out = arPatchWebmDuration(u8, ms);
+    else if (u8.length >= 8 && u8[4] === 0x66 && u8[5] === 0x74 && u8[6] === 0x79 && u8[7] === 0x70) out = arPatchMp4Duration(u8, ms);
+    if (!out || !out.length) return blob;
+    return new Blob([out], { type: blob.type || 'application/octet-stream' });
+  } catch (e) {
+    return blob;
+  }
+}
+async function arStartRec(){if(!arOn||arRecording)return;if(!arStream){arMsg('尚未開啟相機，無法錄影');return}if(!window.MediaRecorder){arMsg('此瀏覽器不支援錄影，仍可使用 AR 畫面與計時');return}arMime=pickMime();arChunks=[];arClearBlob();let src=arStream;try{if(arOverlay==='stamp'){await arWaitVideo();const c=$('ar-canvas');arDrawStamp();if(!c.width||!c.height){c.width=1280;c.height=720;arDrawStamp()}arCap=c.captureStream(30);src=arCap}const opt=arMime?{mimeType:arMime}:undefined;arRecorder=new MediaRecorder(src,opt);arMime=arRecorder.mimeType||arMime;arRecorder.ondataavailable=e=>{if(e.data&&e.data.size)arChunks.push(e.data)};arRecorder.onerror=()=>{arMsg('錄影發生錯誤，已停止錄影');arRecording=false;arStopRecTick()};arRecording=true;if(arOverlay==='stamp')arStampLoop();arRecorder.start();arRecStartedAt=performance.now();arMsg('');arSync();arWakeSync();arStopRecTick();arRecTick()}catch(e){arStopStamp();arStopCap();arStopRecTick();arRecording=false;arMsg('無法開始錄影，仍可繼續 AR 計時')}}
+function arStopRec(discard){return new Promise(resolve=>{const finish=()=>{arRecording=false;arStopRecTick();arStopStamp();arStopCap();const done=()=>{arRecorder=null;arSync();arWakeSync();resolve()};if(discard){arClearBlob();done();return}if(!arChunks.length){done();return}const durationMs=Math.max(500,Math.round(performance.now()-(arRecStartedAt||performance.now())));const raw=new Blob(arChunks,{type:arMime||'video/webm'});arFixVideoDuration(raw,durationMs).then(b=>{arBlob=b;done()}).catch(()=>{arBlob=raw;done()})};if(!arRecorder||arRecorder.state==='inactive'){finish();return}arRecorder.onstop=finish;try{arRecorder.requestData()}catch(e){}try{arRecorder.stop()}catch(e){finish()}})}
 function arClearFlash(){const el=$('ar-flash');if(el)el.classList.remove('pulse')}
 function arResetFlash(){arFlashSeen={};arFlashStage=-1;arClearFlash()}
 function arFlashPulse(){const el=$('ar-flash');if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}
