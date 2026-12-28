@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,87 +76,86 @@ fun BrewScreen(
 
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 36.dp)
-                .offset(y = (-34).dp),
+                .fillMaxSize()
+                .padding(start = 40.dp, end = 40.dp, top = 22.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
         ) {
-            Text(
-                text = snapshot.headline,
-                color = if (snapshot.phase == PourPhase.Resting) RestAmber else Sand,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-            )
-            Text(
-                text = snapshot.countdownLabel,
-                color = if (snapshot.urgent) UrgentRed else Cream,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "總時 ${snapshot.elapsedLabel}",
-                color = Cream,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-            )
-            Text(
-                text = snapshot.subhead,
-                color = Mute,
-                fontSize = 11.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-            )
-            Spacer(Modifier.height(4.dp))
-            StageDots(snapshot)
-        }
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 26.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RoundAction(
-                    label = when (snapshot.status) {
-                        BrewStatus.Running -> "暫停"
-                        BrewStatus.Paused -> "繼續"
-                        BrewStatus.Finished -> "完成"
-                        BrewStatus.Idle -> "開始"
-                    },
-                    background = if (snapshot.status == BrewStatus.Running) RestAmber else GoGreen,
-                    onClick = onPlayPause,
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = snapshot.headline,
+                    color = if (snapshot.phase == PourPhase.Resting) RestAmber else Sand,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
                 )
-                RoundAction(
-                    label = snapshot.primaryAction,
-                    background = if (snapshot.phase == PourPhase.Pouring && snapshot.status == BrewStatus.Running) {
-                        RestAmber
-                    } else {
-                        GoGreen
-                    },
-                    onClick = onPrimary,
-                    wide = true,
+                Text(
+                    text = snapshot.countdownLabel,
+                    color = if (snapshot.urgent) UrgentRed else Cream,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
                 )
-                RoundAction(
-                    label = "下段",
-                    background = Sand,
-                    onClick = onNext,
+                Text(
+                    text = "總時 ${snapshot.elapsedLabel}",
+                    color = Cream,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = snapshot.subhead,
+                    color = Mute,
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
                 )
             }
-            Spacer(Modifier.height(5.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MiniAction(label = "重設", color = UrgentRed, onClick = onReset)
-                MiniAction(
-                    label = if (vibrationOn) "震動開" else "震動關",
-                    color = if (vibrationOn) Sand else Mute,
-                    onClick = onToggleVibration,
-                )
+
+            Spacer(Modifier.height(4.dp))
+            StageDots(snapshot)
+            Spacer(Modifier.height(6.dp))
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RoundAction(
+                        label = when (snapshot.status) {
+                            BrewStatus.Running -> "暫停"
+                            BrewStatus.Paused -> "繼續"
+                            BrewStatus.Finished -> "完成"
+                            BrewStatus.Idle -> "開始"
+                        },
+                        background = if (snapshot.status == BrewStatus.Running) RestAmber else GoGreen,
+                        onClick = onPlayPause,
+                    )
+                    RoundAction(
+                        label = snapshot.primaryAction,
+                        background = if (snapshot.phase == PourPhase.Pouring && snapshot.status == BrewStatus.Running) {
+                            RestAmber
+                        } else {
+                            GoGreen
+                        },
+                        onClick = onPrimary,
+                        wide = true,
+                    )
+                    RoundAction(
+                        label = "下段",
+                        background = Sand,
+                        onClick = onNext,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MiniAction(label = "重設", color = UrgentRed, onClick = onReset)
+                    MiniAction(
+                        label = if (vibrationOn) "震動開" else "震動關",
+                        color = if (vibrationOn) Sand else Mute,
+                        onClick = onToggleVibration,
+                    )
+                }
             }
         }
 
@@ -225,17 +223,20 @@ private fun StageDots(snapshot: BrewSnapshot) {
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
+        val showRest = snapshot.stageRestSec.any { it != null }
         snapshot.recipe.stages.forEachIndexed { index, _ ->
             val done = snapshot.stageIndex > index || snapshot.status == BrewStatus.Finished
             val here = snapshot.stageIndex == index && snapshot.status != BrewStatus.Finished
             val rest = snapshot.stageRestSec.getOrNull(index)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = rest?.toString() ?: " ",
-                    color = if (here && snapshot.phase == PourPhase.Resting) RestAmber else Mute,
-                    fontSize = if (here && snapshot.phase == PourPhase.Resting) 12.sp else 10.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                if (showRest) {
+                    Text(
+                        text = rest?.toString() ?: " ",
+                        color = if (here && snapshot.phase == PourPhase.Resting) RestAmber else Mute,
+                        fontSize = if (here && snapshot.phase == PourPhase.Resting) 11.sp else 10.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .size(if (here) 11.dp else 8.dp)
@@ -268,9 +269,9 @@ private fun RoundAction(
 ) {
     Box(
         modifier = Modifier
-            .height(36.dp)
-            .width(if (wide) 62.dp else 48.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .height(28.dp)
+            .width(if (wide) 56.dp else 44.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(background)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -291,7 +292,7 @@ private fun MiniAction(label: String, color: Color, onClick: () -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .background(CardBrown)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
